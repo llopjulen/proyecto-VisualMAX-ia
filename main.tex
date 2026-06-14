@@ -1,0 +1,110 @@
+%==============================================================
+%  MEMORIA - Sistema de Inspeccion Visual con IA
+%  Compilar con: latexmk -pdf main.tex
+%  (o pdflatex main -> bibtex main -> pdflatex main -> pdflatex main)
+%==============================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+%---------------- Idioma y codificacion ----------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+
+%---------------- Margenes y geometria ----------------
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+%---------------- Graficos y color ----------------
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{xcolor}
+\definecolor{azulOT}{RGB}{0,82,147}
+\definecolor{grisCodigo}{RGB}{245,245,245}
+
+%---------------- Tablas ----------------
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+
+%---------------- Figuras y subfiguras ----------------
+\usepackage{caption}
+\usepackage{subcaption}
+\captionsetup{font=small,labelfont=bf}
+
+%---------------- Unidades ----------------
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}}
+
+%---------------- Codigo fuente ----------------
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{grisCodigo},
+  keywordstyle=\color{azulOT}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{teal},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  stepnumber=1,
+  frame=single,
+  rulecolor=\color{gray!40},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  extendedchars=true,
+  literate=%
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+%---------------- Encabezados y pies ----------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\nouppercase{\leftmark}}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+%---------------- Enlaces (cargar casi al final) ----------------
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Sistema de Inspeccion Visual con IA},
+  pdfauthor={Julen},
+  colorlinks=true,
+  linkcolor=azulOT,
+  citecolor=azulOT,
+  urlcolor=azulOT
+}
+
+%==============================================================
+\begin{document}
+
+%---------------- Portada ----------------
+\input{portada}
+
+%---------------- Resumen ----------------
+\input{capitulos/00-resumen}
+
+%---------------- Indices ----------------
+\tableofcontents
+\listoffigures
+\listoftables
+\cleardoublepage
+
+%---------------- Capitulos ----------------
+\input{capitulos/01-introduccion}
+\input{capitulos/02-estado-del-arte}
+\input{capitulos/03-diseno}
+\input{capitulos/04-desarrollo}
+\input{capitulos/05-pruebas}
+\input{capitulos/06-conclusiones}
+
+%---------------- Bibliografia ----------------
+\bibliographystyle{plain}
+\bibliography{bibliografia}
+\addcontentsline{toc}{chapter}{Bibliografía}
+
+\end{document}

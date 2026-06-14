@@ -1,0 +1,82 @@
+%==============================================================
+%  CAPITULO 6 - CONCLUSIONES Y PLAN DE TRABAJO
+%==============================================================
+\chapter{Conclusiones y plan de trabajo}
+\label{cap:conclusiones}
+
+\section{Lo conseguido hasta ahora}
+
+En esta primera sesión de trabajo se ha logrado:
+
+\begin{itemize}
+  \item Montar el entorno de desarrollo completo: Python, PyTorch con
+        aceleración por GPU (CUDA 12.8 sobre RTX 5060 Ti), y todas las
+        bibliotecas necesarias.
+  \item Configurar el entorno de escritura de esta memoria en \LaTeX.
+  \item Preparar un dataset de 231 imágenes de botellas a partir de MVTec AD.
+  \item Desarrollar cinco scripts de Python: captura de dataset, entrenamiento,
+        inferencia en vivo, evaluación y graficado.
+  \item Entrenar un primer clasificador con transfer learning, alcanzando un
+        97,9\% de precisión en validación.
+  \item Evaluar el modelo, detectar el problema del desbalanceo de clases y
+        comprender su causa.
+\end{itemize}
+
+\section{Estado actual frente a los objetivos}
+
+De los objetivos específicos planteados en el
+Capítulo~\ref{cap:introduccion}, se han cumplido los cuatro primeros (dataset,
+clasificador, evaluación e inferencia en tiempo real). Quedan pendientes la
+detección de objetos con YOLO y la integración con el hardware físico.
+
+\section{Plan de trabajo de los próximos días}
+
+\subsection{Sesión siguiente: mejorar el clasificador}
+\begin{itemize}
+  \item Aplicar ponderación de clases en la función de pérdida para subir el
+        recall de la clase ``defecto''.
+  \item Probar fine-tuning descongelando capas de la ResNet.
+  \item Volver a evaluar y comparar métricas. Documentar la mejora.
+\end{itemize}
+
+\subsection{Fase 2: detección de objetos con YOLO}
+\begin{itemize}
+  \item Re-etiquetar el dataset con recuadros (\emph{bounding boxes}) que
+        marquen dónde está el defecto.
+  \item Entrenar un modelo YOLO.
+  \item Ejecutar la detección en tiempo real sobre vídeo, mostrando el recuadro
+        y la confianza. Grabar un vídeo de demostración.
+\end{itemize}
+
+\subsection{Fase 3: dataset propio}
+\begin{itemize}
+  \item Conseguir botellas reales, limpiarlas y generar defectos controlados.
+  \item Fotografiarlas con fondo uniforme y luz variada.
+  \item Reentrenar con el dataset propio (lo que dará valor diferencial al
+        portfolio).
+\end{itemize}
+
+\subsection{Fase 4: integración con hardware}
+\begin{itemize}
+  \item Montar una cinta transportadora pequeña con motor.
+  \item Programar el firmware del microcontrolador ESP32 (en C/C++).
+  \item Comunicar la decisión del modelo (PC) con el actuador (ESP32) mediante
+        el protocolo MQTT.
+  \item Calibrar el retardo entre la detección y el punto de expulsión.
+\end{itemize}
+
+\subsection{Fase 5: cierre profesional}
+\begin{itemize}
+  \item Añadir un panel web de monitorización con estadísticas de producción.
+  \item Pulir el repositorio de GitHub y esta memoria.
+  \item Grabar el vídeo final del sistema completo funcionando.
+\end{itemize}
+
+\section{Reflexión final}
+
+El proyecto integra tres disciplinas (visión por computador, aprendizaje
+profundo y automatización industrial) en un caso de uso real y demandado por la
+industria. Más allá del resultado técnico, el objetivo es comprender cada pieza
+del sistema desde sus fundamentos: qué hace cada línea de código, por qué
+funciona y cómo se conecta con el conjunto. Esa comprensión profunda es la base
+sobre la que se construye el resto del trabajo.

@@ -1,0 +1,114 @@
+%==============================================================
+%  CAPITULO 3 - DISENO DEL SISTEMA
+%==============================================================
+\chapter{Diseño del sistema}
+\label{cap:diseno}
+
+\section{Arquitectura general}
+
+El sistema completo sigue este flujo: la \textbf{cámara} captura la imagen de
+cada producto; el \textbf{ordenador con GPU} pasa la imagen por el modelo de IA
+y obtiene una decisión (apto/defectuoso); si es defectuoso, envía una orden a
+un \textbf{microcontrolador ESP32}, que acciona el \textbf{actuador} (servo o
+empujador) para retirar la pieza de la cinta.
+
+\begin{center}
+Cámara $\rightarrow$ Ordenador (inferencia IA) $\rightarrow$ Decisión
+$\rightarrow$ ESP32 $\rightarrow$ Actuador
+\end{center}
+
+% Cuando tengas el diagrama dibujado, descomenta:
+% \begin{figure}[h]
+%   \centering
+%   \includegraphics[width=0.9\textwidth]{arquitectura.png}
+%   \caption{Arquitectura general del sistema.}
+%   \label{fig:arquitectura}
+% \end{figure}
+
+\section{Entorno de desarrollo}
+
+El proyecto se desarrolla sobre dos equipos sincronizados mediante Git:
+
+\begin{itemize}
+  \item Un \textbf{portátil} (MacBook) para escribir código y esta memoria.
+  \item Un \textbf{ordenador de sobremesa} con tarjeta gráfica
+        \textbf{NVIDIA RTX 5060 Ti} (16~GB), donde se entrena el modelo y se
+        ejecuta la inferencia, ya que requiere GPU.
+\end{itemize}
+
+\subsection{El entorno virtual de Python}
+
+Todo el software de IA se ejecuta dentro de un \textbf{entorno virtual}
+(\emph{virtual environment}, carpeta \texttt{venv}). Un entorno virtual es una
+instalación de Python aislada para este proyecto: las bibliotecas que se
+instalan ahí no afectan al resto del sistema. Esto evita conflictos de
+versiones y hace el proyecto reproducible.
+
+\section{Componentes hardware}
+
+\begin{table}[h]
+  \centering
+  \caption{Componentes principales del sistema.}
+  \label{tab:componentes}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Componente} & \textbf{Modelo} & \textbf{Función} \\
+    \midrule
+    Cámara             & Webcam 1080p      & Captura de imagen \\
+    Unidad de cómputo  & PC con RTX 5060 Ti & Inferencia del modelo \\
+    Microcontrolador   & ESP32             & Control de actuadores \\
+    Actuador           & Servo / empujador & Expulsión de piezas \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{El conjunto de datos (dataset)}
+
+Un modelo de IA es tan bueno como los datos con los que aprende. El
+\textbf{dataset} es el conjunto de imágenes etiquetadas que usamos para
+entrenar y evaluar.
+
+\subsection{Origen de los datos}
+
+Para esta primera fase se utiliza el dataset público \textbf{MVTec AD}, un
+estándar de referencia en inspección industrial. Concretamente la categoría
+``bottle'', que contiene fotografías de botellas vistas desde arriba, tanto en
+buen estado como con defectos (roturas grandes, roturas pequeñas y
+contaminación).
+
+\subsection{Organización del dataset}
+
+Las imágenes se organizan en dos carpetas, una por clase. El nombre de la
+carpeta \emph{es} la etiqueta:
+
+\begin{verbatim}
+dataset/
+  ok/        -> 209 imagenes de botellas en buen estado
+  defecto/   -> 22 imagenes de botellas defectuosas
+\end{verbatim}
+
+Esta organización por carpetas es importante: la biblioteca que carga las
+imágenes (\texttt{ImageFolder}) asigna automáticamente la etiqueta según la
+carpeta en la que está cada foto.
+
+\subsection{Dataset propio (fase posterior)}
+
+Más adelante se construirá un dataset propio fotografiando botellas reales. La
+estrategia de generación de defectos consiste en partir de botellas en buen
+estado y provocar defectos controlados: suciedad (manchas de distintos tipos),
+abolladuras, arañazos, etiquetas mal colocadas y contaminación interior. Esto
+permite controlar exactamente qué tipos de defecto aprende el modelo.
+
+\section{Justificación de las decisiones de diseño}
+
+\begin{itemize}
+  \item \textbf{¿Por qué clasificación antes que detección?} Empezar por la
+        tarea más simple (clasificar) permite validar todo el flujo (datos,
+        entrenamiento, evaluación) antes de añadir la complejidad de la
+        detección.
+  \item \textbf{¿Por qué transfer learning?} Porque disponemos de pocas
+        imágenes; entrenar desde cero no daría buenos resultados.
+  \item \textbf{¿Por qué ResNet18 y no una red más grande?} Es ligera, rápida
+        de entrenar y suficiente para dos clases. Modelos mayores se reservan
+        para cuando el problema lo exija.
+\end{itemize}

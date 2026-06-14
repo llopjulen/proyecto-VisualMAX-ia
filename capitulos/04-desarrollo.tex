@@ -1,0 +1,338 @@
+%==============================================================
+%  CAPITULO 4 - DESARROLLO: EL CODIGO EXPLICADO
+%==============================================================
+\chapter{Desarrollo: el código explicado}
+\label{cap:desarrollo}
+
+Este es el capítulo central. Aquí se explica \textbf{cada script y cada bloque
+de código} desarrollado, con el objetivo de que cualquiera pueda entender no
+solo qué hace el programa, sino \emph{por qué} y \emph{cómo} funciona por
+dentro. El código se organiza en cinco scripts de Python independientes, cada
+uno con una responsabilidad clara.
+
+\section{Conceptos previos de Python}
+
+Antes de ver el código, conviene fijar unos conceptos que aparecen
+constantemente:
+
+\begin{itemize}
+  \item \textbf{Importar} (\texttt{import}): cargar una biblioteca externa para
+        usar sus funciones. Por ejemplo \texttt{import cv2} carga OpenCV.
+  \item \textbf{Función} (\texttt{def}): un bloque de código con nombre que
+        recibe datos (\emph{argumentos}), hace algo y normalmente devuelve un
+        resultado (\texttt{return}).
+  \item \textbf{Variable}: un nombre que guarda un valor (\texttt{contador = 0}).
+  \item \textbf{Bucle} (\texttt{while}, \texttt{for}): repetir un bloque de
+        código muchas veces.
+  \item \textbf{Bloque \texttt{if \_\_name\_\_ == "\_\_main\_\_"}}: el código
+        que se ejecuta cuando lanzas el script directamente desde la terminal.
+\end{itemize}
+
+% ============================================================
+\section{Script 1: captura del dataset (\texttt{captura\_dataset.py})}
+
+Este script abre la webcam y permite guardar fotos pulsando la barra
+espaciadora. Cada foto se guarda en la carpeta de su clase (\texttt{ok} o
+\texttt{defecto}).
+
+\subsection{Importaciones}
+\begin{lstlisting}[language=Python]
+import cv2
+import os
+import argparse
+from datetime import datetime
+\end{lstlisting}
+
+\begin{itemize}
+  \item \texttt{cv2} es OpenCV: maneja la cámara, las imágenes y la ventana.
+  \item \texttt{os} permite trabajar con carpetas y rutas del sistema.
+  \item \texttt{argparse} lee los argumentos que escribes en la terminal
+        (el \texttt{-{}-clase ok}).
+  \item \texttt{datetime} da la fecha y hora actual, para nombrar cada foto de
+        forma única.
+\end{itemize}
+
+\subsection{Preparar la carpeta}
+\begin{lstlisting}[language=Python]
+def capturar(clase: str, carpeta_base: str = "dataset"):
+    carpeta = os.path.join(carpeta_base, clase)
+    os.makedirs(carpeta, exist_ok=True)
+\end{lstlisting}
+
+La función \texttt{capturar} recibe la clase (``ok'' o ``defecto'').
+\texttt{os.path.join} construye la ruta uniendo ``dataset'' y la clase, dando
+por ejemplo \texttt{dataset/ok}. \texttt{os.makedirs} crea esa carpeta si no
+existe; \texttt{exist\_ok=True} evita un error si ya existía.
+
+\subsection{Abrir la cámara}
+\begin{lstlisting}[language=Python]
+    cap = cv2.VideoCapture(0)
+    if not cap.isOpened():
+        print("ERROR: No se pudo abrir la camara.")
+        return
+
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
+\end{lstlisting}
+
+\texttt{cv2.VideoCapture(0)} abre la primera cámara conectada (el \texttt{0}).
+Si no se puede abrir, el programa avisa y termina con \texttt{return}. Las dos
+últimas líneas piden resolución 1080p.
+
+\subsection{El bucle de captura}
+\begin{lstlisting}[language=Python]
+    while True:
+        ret, frame = cap.read()
+        if not ret:
+            break
+\end{lstlisting}
+
+\texttt{while True} es un bucle infinito: se repite hasta que algo lo corte.
+\texttt{cap.read()} lee un \textbf{fotograma} (\emph{frame}) de la cámara y
+devuelve dos cosas: \texttt{ret} (verdadero si se leyó bien) y \texttt{frame}
+(la imagen en sí). Un vídeo no es más que muchos fotogramas seguidos; este
+bucle lee uno tras otro.
+
+\begin{lstlisting}[language=Python]
+        tecla = cv2.waitKey(1) & 0xFF
+        if tecla == ord(" "):
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+            nombre = f"{clase}_{timestamp}.jpg"
+            ruta = os.path.join(carpeta, nombre)
+            cv2.imwrite(ruta, frame)
+\end{lstlisting}
+
+\texttt{cv2.waitKey(1)} espera 1~milisegundo a que pulses una tecla.
+\texttt{ord(" ")} es el código de la barra espaciadora. Si la pulsas, se genera
+un nombre único con la fecha y hora (hasta microsegundos, por eso no se
+repiten) y \texttt{cv2.imwrite} guarda la imagen en disco.
+
+\subsection{Cierre y argumentos de terminal}
+\begin{lstlisting}[language=Python]
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(...)
+    parser.add_argument("--clase", type=str, required=True,
+                        choices=["ok", "defecto"])
+    args = parser.parse_args()
+    capturar(args.clase, args.carpeta)
+\end{lstlisting}
+
+Esta parte lee el argumento \texttt{-{}-clase} que escribes en la terminal y
+llama a la función con él. \texttt{choices} obliga a que solo valga ``ok'' o
+``defecto'', evitando errores de escritura.
+
+% ============================================================
+\section{Script 2: entrenamiento (\texttt{entrenar.py})}
+
+Es el script más importante: construye el modelo y lo entrena. Lo dividimos en
+sus funciones.
+
+\subsection{Cargar y preparar las imágenes}
+\begin{lstlisting}[language=Python]
+transform_train = transforms.Compose([
+    transforms.Resize((256, 256)),
+    transforms.RandomCrop(224),
+    transforms.RandomHorizontalFlip(),
+    transforms.RandomRotation(15),
+    transforms.ColorJitter(brightness=0.3, contrast=0.3),
+    transforms.ToTensor(),
+    transforms.Normalize([0.485, 0.456, 0.406],
+                         [0.229, 0.224, 0.225]),
+])
+\end{lstlisting}
+
+Esto es una \textbf{cadena de transformaciones} que se aplica a cada imagen
+antes de entrar en la red. Cada paso tiene su razón:
+
+\begin{itemize}
+  \item \texttt{Resize} y \texttt{RandomCrop}: todas las imágenes deben tener
+        el mismo tamaño (224$\times$224 píxeles, lo que espera ResNet).
+  \item \texttt{RandomHorizontalFlip}, \texttt{RandomRotation},
+        \texttt{ColorJitter}: esto es \textbf{aumento de datos} (\emph{data
+        augmentation}). Volteamos, rotamos y cambiamos el brillo de las
+        imágenes al azar para que la red vea ``versiones'' distintas y aprenda
+        a generalizar, en vez de memorizar. Es como estudiar un concepto con
+        ejemplos variados en lugar de uno solo.
+  \item \texttt{ToTensor}: convierte la imagen en un \textbf{tensor}, que es la
+        estructura numérica (una matriz de números) que entiende PyTorch.
+  \item \texttt{Normalize}: ajusta los valores de los píxeles para que tengan
+        la misma escala con la que se entrenó ResNet en ImageNet. Los números
+        \texttt{[0.485, 0.456, 0.406]} y \texttt{[0.229, 0.224, 0.225]} son la
+        media y la desviación de ImageNet; usarlos hace que el transfer
+        learning funcione mejor.
+\end{itemize}
+
+\subsection{Dividir en entrenamiento y validación}
+\begin{lstlisting}[language=Python]
+n_train = int(0.8 * total)
+n_val = total - n_train
+train_dataset, val_dataset = torch.utils.data.random_split(...)
+\end{lstlisting}
+
+El dataset se parte en dos: el \textbf{80\%} para entrenar y el \textbf{20\%}
+para validar. La clave es que la red \emph{nunca} ve las imágenes de validación
+durante el entrenamiento. Así, cuando la evaluamos sobre ellas, comprobamos si
+de verdad ha aprendido a generalizar o si solo ha memorizado. Es como estudiar
+con unos ejercicios y examinarse con otros distintos.
+
+\subsection{Construir el modelo (transfer learning)}
+\begin{lstlisting}[language=Python]
+def crear_modelo(num_clases, congelar=True):
+    modelo = models.resnet18(weights="IMAGENET1K_V1")
+    if congelar:
+        for param in modelo.parameters():
+            param.requires_grad = False
+    num_features = modelo.fc.in_features
+    modelo.fc = nn.Linear(num_features, num_clases)
+    return modelo
+\end{lstlisting}
+
+Aquí ocurre el transfer learning explicado en el
+Capítulo~\ref{cap:estado-arte}:
+
+\begin{itemize}
+  \item \texttt{models.resnet18(weights="IMAGENET1K\_V1")} descarga ResNet18
+        ya entrenada con ImageNet.
+  \item El bucle pone \texttt{requires\_grad = False} en todos los parámetros:
+        esto \textbf{congela} la red. Congelar significa que esos pesos no se
+        modificarán durante el entrenamiento; conservamos lo que ya sabe ver.
+  \item \texttt{modelo.fc} es la última capa (la de decisión, \emph{fully
+        connected}). La sustituimos por una nueva (\texttt{nn.Linear}) con
+        tantas salidas como clases tenemos (2: ok y defecto). Esta capa nueva
+        sí se entrena.
+\end{itemize}
+
+Resultado: solo se entrenan unos 1.026 parámetros (los de la capa final) en
+lugar de los 11 millones de toda la ResNet. Por eso es tan rápido.
+
+\subsection{El bucle de entrenamiento}
+\begin{lstlisting}[language=Python]
+criterio = nn.CrossEntropyLoss()
+optimizador = optim.Adam(parametros, lr=0.001)
+\end{lstlisting}
+
+\begin{itemize}
+  \item \texttt{CrossEntropyLoss} es la \textbf{función de pérdida} para
+        clasificación: mide cuánto se equivoca la red. Cuanto más segura esté
+        de la respuesta correcta, menor es la pérdida.
+  \item \texttt{Adam} es el \textbf{optimizador}: el algoritmo que ajusta los
+        pesos para reducir la pérdida. \texttt{lr=0.001} es la \emph{tasa de
+        aprendizaje} (\emph{learning rate}): cuánto se modifican los pesos en
+        cada paso. Si es muy grande, la red ``se pasa''; si es muy pequeña,
+        aprende lentísimo.
+\end{itemize}
+
+\begin{lstlisting}[language=Python]
+for epoca in range(epocas):
+    modelo.train()
+    for imagenes, etiquetas in train_loader:
+        imagenes = imagenes.to(device)
+        etiquetas = etiquetas.to(device)
+        optimizador.zero_grad()
+        salidas = modelo(imagenes)
+        loss = criterio(salidas, etiquetas)
+        loss.backward()
+        optimizador.step()
+\end{lstlisting}
+
+Este es el corazón del aprendizaje, ejecutado en cada época y para cada lote
+(\emph{batch}) de imágenes. Paso a paso:
+
+\begin{enumerate}
+  \item \texttt{.to(device)} mueve las imágenes a la GPU (\texttt{cuda}) para
+        que los cálculos sean rápidos.
+  \item \texttt{optimizador.zero\_grad()} borra los ajustes del paso anterior
+        (si no, se acumularían).
+  \item \texttt{salidas = modelo(imagenes)}: la red hace su predicción. A esto
+        se le llama \emph{paso hacia adelante} (\emph{forward}).
+  \item \texttt{loss = criterio(...)}: se mide el error comparando predicción
+        y etiqueta real.
+  \item \texttt{loss.backward()}: la \textbf{retropropagación}. Calcula cómo
+        ajustar cada peso para reducir el error.
+  \item \texttt{optimizador.step()}: aplica esos ajustes a los pesos.
+\end{enumerate}
+
+Repitiendo esto, la pérdida baja y la precisión sube época a época, como se vio
+en los resultados.
+
+\subsection{Guardar el mejor modelo}
+\begin{lstlisting}[language=Python]
+if val_acc > mejor_acc:
+    mejor_acc = val_acc
+    mejor_pesos = copy.deepcopy(modelo.state_dict())
+\end{lstlisting}
+
+En cada época medimos la precisión en validación. Si es la mejor hasta ahora,
+guardamos una copia de los pesos. Así, al final, nos quedamos con el mejor
+modelo y no con el de la última época (que podría ser peor). Los pesos se
+guardan en un archivo \texttt{.pt}.
+
+% ============================================================
+\section{Script 3: inferencia en vivo (\texttt{inferencia\_live.py})}
+
+Carga el modelo ya entrenado y lo usa para clasificar lo que ve la webcam en
+tiempo real. \textbf{Inferencia} significa usar un modelo ya entrenado para
+hacer predicciones sobre datos nuevos (lo contrario de entrenar).
+
+\begin{lstlisting}[language=Python]
+checkpoint = torch.load(ruta_modelo, map_location=device)
+modelo = models.resnet18(weights=None)
+modelo.fc = torch.nn.Linear(modelo.fc.in_features, len(clases))
+modelo.load_state_dict(checkpoint["model_state_dict"])
+modelo.eval()
+\end{lstlisting}
+
+Se reconstruye la misma arquitectura (ResNet18 con la capa final de 2 salidas)
+y se le cargan los pesos guardados durante el entrenamiento.
+\texttt{modelo.eval()} pone la red en \textbf{modo evaluación}: desactiva el
+aumento de datos y otros comportamientos que solo tienen sentido al entrenar.
+
+\begin{lstlisting}[language=Python]
+with torch.no_grad():
+    salida = modelo(tensor)
+    probabilidades = torch.softmax(salida, dim=1)
+    confianza, idx = torch.max(probabilidades, 1)
+\end{lstlisting}
+
+\begin{itemize}
+  \item \texttt{torch.no\_grad()}: como no estamos entrenando, le decimos a
+        PyTorch que no calcule los ajustes de pesos. Ahorra memoria y va más
+        rápido.
+  \item \texttt{softmax} convierte la salida bruta de la red en
+        \textbf{probabilidades} (que suman 100\%). Por ejemplo: 95\% ok,
+        5\% defecto.
+  \item \texttt{torch.max} coge la clase con mayor probabilidad y su nivel de
+        \textbf{confianza}.
+\end{itemize}
+
+El resto del script dibuja el resultado sobre la imagen (verde si OK, rojo si
+DEFECTO) y lo muestra en pantalla.
+
+% ============================================================
+\section{Script 4: evaluación (\texttt{evaluar.py})}
+
+Mide la calidad del modelo con métricas objetivas y genera la matriz de
+confusión. Recorre todo el dataset, compara cada predicción con la etiqueta
+real, y calcula:
+
+\begin{itemize}
+  \item \textbf{Accuracy} (exactitud): porcentaje total de aciertos.
+  \item \textbf{Precision} (precisión): de todo lo que marcó como defecto,
+        cuánto era realmente defecto.
+  \item \textbf{Recall} (exhaustividad): de todos los defectos que había,
+        cuántos detectó.
+  \item \textbf{F1}: una media entre precisión y recall.
+\end{itemize}
+
+Estas métricas se explican en detalle, con los valores reales obtenidos, en el
+Capítulo~\ref{cap:pruebas}.
+
+% ============================================================
+\section{Script 5: gráficas (\texttt{graficar.py})}
+
+Lee el historial de entrenamiento (guardado en un archivo \texttt{.json}) y
+dibuja dos gráficas: la evolución de la pérdida y de la precisión a lo largo de
+las épocas. Sirven para ver de un vistazo si el modelo aprendió correctamente y
+si hubo \emph{sobreajuste} (cuando la red memoriza el entrenamiento pero falla
+en validación; se detecta porque la curva de validación empeora mientras la de
+entrenamiento sigue mejorando).

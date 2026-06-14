@@ -1,0 +1,111 @@
+%==============================================================
+%  CAPITULO 5 - PRUEBAS Y RESULTADOS
+%==============================================================
+\chapter{Pruebas y resultados}
+\label{cap:pruebas}
+
+Este capítulo presenta los resultados del primer entrenamiento del clasificador
+y, lo más importante, su \textbf{interpretación}. Entender qué significan los
+números es lo que diferencia ejecutar código de hacer ingeniería.
+
+\section{Configuración del experimento}
+
+\begin{itemize}
+  \item Dataset: 231 imágenes (209 ``ok'', 22 ``defecto'').
+  \item División: 184 imágenes de entrenamiento, 47 de validación.
+  \item Modelo: ResNet18 preentrenada, con la capa final reentrenada.
+  \item Entrenamiento: 20 épocas, lotes de 16 imágenes, tasa de aprendizaje
+        0,001.
+  \item Hardware: GPU NVIDIA RTX 5060 Ti. Cada época tardó unos 8 segundos.
+\end{itemize}
+
+\section{Evolución del entrenamiento}
+
+A lo largo de las 20 épocas, la pérdida de validación bajó de forma sostenida
+(de 0,255 a 0,078) y la precisión de validación subió hasta estabilizarse en
+torno al 97,9\%. Que la pérdida baje y se estabilice sin volver a subir indica
+que el modelo aprendió correctamente y \textbf{no hubo sobreajuste}.
+
+\begin{figure}[h]
+      \centering
+      \includegraphics[width=\textwidth]{grafica_entrenamiento.png}
+      \caption{Evolución de la pérdida y la precisión durante el entrenamiento.}
+      \label{fig:entrenamiento}
+\end{figure}
+
+\section{Métricas finales}
+
+\begin{table}[h]
+  \centering
+  \caption{Resultados de evaluación sobre el conjunto completo.}
+  \label{tab:resultados}
+  \begin{tabular}{@{}lc@{}}
+    \toprule
+    \textbf{Métrica} & \textbf{Valor} \\
+    \midrule
+    Accuracy (exactitud)   & 0,948 \\
+    Precision (precisión)  & 1,000 \\
+    Recall (exhaustividad) & 0,455 \\
+    F1-Score               & 0,625 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.6\textwidth]{matriz_confusion.png}
+  \caption{Matriz de confusión del clasificador.}
+  \label{fig:matriz}
+\end{figure}
+
+\section{Interpretación: el problema del desbalanceo}
+
+A primera vista un 94,8\% de exactitud parece excelente. Pero al mirar las
+otras métricas aparece el problema real, y aquí está la lección de ingeniería
+más valiosa del proyecto.
+
+\subsection{¿Qué dice cada métrica?}
+
+\begin{itemize}
+  \item \textbf{Precision = 1,000:} cuando el modelo dice ``defecto'', acierta
+        siempre. No genera falsas alarmas. Esto es bueno.
+  \item \textbf{Recall = 0,455:} de las 22 botellas defectuosas, el modelo solo
+        detectó 10. \textbf{Las otras 12 pasaron como buenas.} Esto es grave en
+        control de calidad: son piezas malas que llegarían al cliente.
+\end{itemize}
+
+\subsection{¿Por qué ocurre?}
+
+La causa es el \textbf{desbalanceo del dataset}: hay 209 imágenes ``ok'' frente
+a solo 22 ``defecto'', casi 10 a 1. Durante el entrenamiento, el modelo
+descubre un atajo: si casi siempre dice ``ok'', acertará la mayoría de las
+veces y su pérdida será baja. Aprende a ser bueno en lo fácil (detectar lo
+normal) y malo en lo difícil e importante (detectar lo raro).
+
+Es un problema clásico y muy real del aprendizaje automático: cuando una clase
+es mucho más frecuente que otra, el modelo se sesga hacia la mayoritaria. La
+exactitud global \emph{engaña}; por eso en problemas desbalanceados se mira
+sobre todo el \textbf{recall} de la clase minoritaria.
+
+\subsection{¿Cómo se soluciona?}
+
+Existen varias estrategias que se aplicarán en la siguiente sesión:
+
+\begin{enumerate}
+  \item \textbf{Ponderar las clases:} decirle a la función de pérdida que
+        equivocarse con un ``defecto'' cuesta más que equivocarse con un
+        ``ok''. Así el modelo presta más atención a la clase rara.
+  \item \textbf{Equilibrar el dataset:} conseguir más imágenes de defectos, o
+        repetir/aumentar las que hay.
+  \item \textbf{Fine-tuning completo:} descongelar más capas de la ResNet para
+        que se adapte mejor a nuestro problema concreto.
+\end{enumerate}
+
+\section{Conclusión del primer experimento}
+
+El primer modelo \textbf{funciona y valida todo el flujo de trabajo}: carga de
+datos, transfer learning, entrenamiento, guardado e inferencia en tiempo real.
+El bajo recall no es un fracaso, sino el hallazgo esperado que marca el
+siguiente objetivo: mejorar la detección de la clase minoritaria. Identificar
+este problema y entender su causa es, en sí mismo, el principal resultado de
+aprendizaje de esta fase.

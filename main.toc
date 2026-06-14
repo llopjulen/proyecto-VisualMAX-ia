@@ -1,0 +1,67 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {chapter}{Resumen}{1}{chapter*.1}%
+\contentsline {chapter}{\numberline {1}Introducción}{7}{chapter.1}%
+\contentsline {section}{\numberline {1.1}¿De qué trata este proyecto?}{7}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Contexto y motivación}{7}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Objetivos}{8}{section.1.3}%
+\contentsline {subsection}{\numberline {1.3.1}Objetivo general}{8}{subsection.1.3.1}%
+\contentsline {subsection}{\numberline {1.3.2}Objetivos específicos}{8}{subsection.1.3.2}%
+\contentsline {section}{\numberline {1.4}Metodología de trabajo}{8}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Herramientas utilizadas}{9}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Estructura del documento}{9}{section.1.6}%
+\contentsline {chapter}{\numberline {2}Fundamentos teóricos}{10}{chapter.2}%
+\contentsline {section}{\numberline {2.1}¿Qué es la inteligencia artificial y el aprendizaje automático?}{10}{section.2.1}%
+\contentsline {section}{\numberline {2.2}¿Qué es una red neuronal?}{10}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}¿Cómo aprende? El entrenamiento}{11}{subsection.2.2.1}%
+\contentsline {section}{\numberline {2.3}Redes neuronales convolucionales (CNN)}{11}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}ResNet: la arquitectura que usamos}{11}{subsection.2.3.1}%
+\contentsline {section}{\numberline {2.4}Transfer learning: no empezar de cero}{11}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Clasificación frente a detección}{12}{section.2.5}%
+\contentsline {section}{\numberline {2.6}El papel de la GPU y CUDA}{12}{section.2.6}%
+\contentsline {chapter}{\numberline {3}Diseño del sistema}{13}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Arquitectura general}{13}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Entorno de desarrollo}{13}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}El entorno virtual de Python}{13}{subsection.3.2.1}%
+\contentsline {section}{\numberline {3.3}Componentes hardware}{14}{section.3.3}%
+\contentsline {section}{\numberline {3.4}El conjunto de datos (dataset)}{14}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Origen de los datos}{14}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Organización del dataset}{14}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}Dataset propio (fase posterior)}{14}{subsection.3.4.3}%
+\contentsline {section}{\numberline {3.5}Justificación de las decisiones de diseño}{15}{section.3.5}%
+\contentsline {chapter}{\numberline {4}Desarrollo: el código explicado}{16}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Conceptos previos de Python}{16}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Script 1: captura del dataset (\texttt {captura\_dataset.py})}{16}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Importaciones}{16}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Preparar la carpeta}{17}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Abrir la cámara}{17}{subsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.2.4}El bucle de captura}{17}{subsection.4.2.4}%
+\contentsline {subsection}{\numberline {4.2.5}Cierre y argumentos de terminal}{18}{subsection.4.2.5}%
+\contentsline {section}{\numberline {4.3}Script 2: entrenamiento (\texttt {entrenar.py})}{18}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Cargar y preparar las imágenes}{18}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Dividir en entrenamiento y validación}{19}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Construir el modelo (transfer learning)}{19}{subsection.4.3.3}%
+\contentsline {subsection}{\numberline {4.3.4}El bucle de entrenamiento}{20}{subsection.4.3.4}%
+\contentsline {subsection}{\numberline {4.3.5}Guardar el mejor modelo}{21}{subsection.4.3.5}%
+\contentsline {section}{\numberline {4.4}Script 3: inferencia en vivo (\texttt {inferencia\_live.py})}{21}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Script 4: evaluación (\texttt {evaluar.py})}{22}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Script 5: gráficas (\texttt {graficar.py})}{22}{section.4.6}%
+\contentsline {chapter}{\numberline {5}Pruebas y resultados}{23}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Configuración del experimento}{23}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Evolución del entrenamiento}{23}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Métricas finales}{23}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Interpretación: el problema del desbalanceo}{23}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}¿Qué dice cada métrica?}{24}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}¿Por qué ocurre?}{24}{subsection.5.4.2}%
+\contentsline {subsection}{\numberline {5.4.3}¿Cómo se soluciona?}{25}{subsection.5.4.3}%
+\contentsline {section}{\numberline {5.5}Conclusión del primer experimento}{25}{section.5.5}%
+\contentsline {chapter}{\numberline {6}Conclusiones y plan de trabajo}{26}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Lo conseguido hasta ahora}{26}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Estado actual frente a los objetivos}{26}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Plan de trabajo de los próximos días}{27}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}Sesión siguiente: mejorar el clasificador}{27}{subsection.6.3.1}%
+\contentsline {subsection}{\numberline {6.3.2}Fase 2: detección de objetos con YOLO}{27}{subsection.6.3.2}%
+\contentsline {subsection}{\numberline {6.3.3}Fase 3: dataset propio}{27}{subsection.6.3.3}%
+\contentsline {subsection}{\numberline {6.3.4}Fase 4: integración con hardware}{27}{subsection.6.3.4}%
+\contentsline {subsection}{\numberline {6.3.5}Fase 5: cierre profesional}{27}{subsection.6.3.5}%
+\contentsline {section}{\numberline {6.4}Reflexión final}{28}{section.6.4}%
+\contentsline {chapter}{Bibliografía}{29}{chapter*.10}%

@@ -1,0 +1,127 @@
+%==============================================================
+%  CAPITULO 2 - FUNDAMENTOS TEORICOS
+%==============================================================
+\chapter{Fundamentos teóricos}
+\label{cap:estado-arte}
+
+Este capítulo explica, desde cero, los conceptos necesarios para entender el
+proyecto. Si nunca has tocado inteligencia artificial, empieza aquí.
+
+\section{¿Qué es la inteligencia artificial y el aprendizaje automático?}
+
+La programación clásica funciona así: el programador escribe reglas explícitas.
+``Si el píxel es muy oscuro, marca defecto''. El problema es que un defecto real
+(una mancha, una grieta) es tan variable que sería imposible escribir todas las
+reglas a mano.
+
+El \textbf{aprendizaje automático} (\emph{machine learning}) le da la vuelta:
+en lugar de escribir las reglas, le damos al ordenador \textbf{muchos
+ejemplos} (miles de fotos de botellas buenas y malas) y un algoritmo que
+\emph{descubre solo} las reglas que separan unas de otras. No le decimos
+\emph{cómo} es un defecto; le enseñamos ejemplos y aprende el patrón.
+
+El \textbf{aprendizaje profundo} (\emph{deep learning}) es un tipo de
+aprendizaje automático que usa \textbf{redes neuronales} con muchas capas. Es
+la técnica que ha revolucionado la visión por computador.
+
+\section{¿Qué es una red neuronal?}
+
+Una red neuronal es una función matemática muy grande, inspirada de forma muy
+simplificada en el cerebro. Está formada por \textbf{neuronas} organizadas en
+\textbf{capas}:
+
+\begin{itemize}
+  \item La \textbf{capa de entrada} recibe los datos (los píxeles de la imagen).
+  \item Las \textbf{capas ocultas} transforman esos datos paso a paso,
+        extrayendo características cada vez más abstractas.
+  \item La \textbf{capa de salida} da el resultado (``apto'' o ``defectuoso'').
+\end{itemize}
+
+Cada conexión entre neuronas tiene un número asociado llamado \textbf{peso}
+(\emph{weight}). Esos pesos son lo que la red \emph{aprende}. Al principio son
+aleatorios (la red no sabe nada); con el entrenamiento se van ajustando hasta
+que la red acierta.
+
+\subsection{¿Cómo aprende? El entrenamiento}
+
+El entrenamiento es un bucle que se repite muchas veces:
+
+\begin{enumerate}
+  \item La red recibe una imagen y hace una \textbf{predicción} (al principio,
+        al azar).
+  \item Se compara la predicción con la respuesta correcta (que nosotros
+        conocemos porque etiquetamos las fotos). La diferencia se mide con una
+        \textbf{función de pérdida} (\emph{loss}): un número que es grande si
+        la red se equivoca mucho y pequeño si acierta.
+  \item Un algoritmo llamado \textbf{retropropagación}
+        (\emph{backpropagation}) calcula cómo habría que cambiar cada peso para
+        que la pérdida baje un poquito.
+  \item El \textbf{optimizador} aplica ese cambio a los pesos.
+\end{enumerate}
+
+Repitiendo esto miles de veces, la pérdida baja y la red mejora. Una pasada
+completa por todas las imágenes de entrenamiento se llama \textbf{época}
+(\emph{epoch}).
+
+\section{Redes neuronales convolucionales (CNN)}
+
+Para imágenes se usa un tipo especial de red: la \textbf{red neuronal
+convolucional} (\emph{Convolutional Neural Network}, CNN). En lugar de mirar
+píxeles sueltos, usa \textbf{filtros} que recorren la imagen detectando
+patrones locales: primero bordes y esquinas, luego texturas, luego formas, y
+finalmente objetos completos. Es jerárquica, como la visión humana.
+
+\subsection{ResNet: la arquitectura que usamos}
+
+\textbf{ResNet} (\emph{Residual Network}) es una arquitectura de CNN muy
+conocida, publicada en 2015~\cite{he2016resnet}. Su innovación fueron las
+\emph{conexiones residuales}, que permiten entrenar redes muy profundas sin que
+el aprendizaje se degrade. Nosotros usamos \textbf{ResNet18} (18 capas), que es
+ligera y va muy bien para empezar.
+
+\section{Transfer learning: no empezar de cero}
+
+Entrenar una CNN desde cero requiere millones de imágenes y mucho tiempo. El
+\textbf{aprendizaje por transferencia} (\emph{transfer learning}) es el truco
+que lo hace viable para nosotros:
+
+\begin{enumerate}
+  \item Se coge una red (ResNet18) ya entrenada con \textbf{ImageNet}, un
+        dataset gigante de 1,2 millones de imágenes de 1000 categorías
+        (perros, coches, sillas\ldots).
+  \item Esa red ya \emph{sabe ver}: reconoce bordes, texturas y formas. Ese
+        conocimiento es reutilizable.
+  \item Solo le cambiamos la última capa (la de decisión) y la reentrenamos con
+        nuestras pocas fotos de botellas. La parte que ``ve'' se mantiene; solo
+        le enseñamos a \emph{decidir} sobre nuestro problema concreto.
+\end{enumerate}
+
+Por eso con apenas 231 imágenes obtenemos buenos resultados: nos apoyamos en el
+trabajo previo hecho sobre millones de imágenes.
+
+\section{Clasificación frente a detección}
+
+Hay dos niveles de tarea en visión:
+
+\begin{itemize}
+  \item \textbf{Clasificación:} la red mira la imagen entera y dice una
+        etiqueta: ``apto'' o ``defectuoso''. No dice \emph{dónde} está el
+        defecto. Es lo que hacemos en esta primera fase.
+  \item \textbf{Detección de objetos:} la red dice \emph{qué} hay y
+        \emph{dónde}, dibujando un recuadro alrededor de cada objeto o defecto.
+        Para esto se usa la familia \textbf{YOLO} (\emph{You Only Look
+        Once})~\cite{redmon2016yolo}, que detecta en tiempo real. Es la
+        siguiente fase del proyecto.
+\end{itemize}
+
+\section{El papel de la GPU y CUDA}
+
+Entrenar una red implica millones de operaciones matemáticas (multiplicaciones
+de matrices). El procesador normal (CPU) las hace una detrás de otra. La
+\textbf{tarjeta gráfica} (GPU) tiene miles de núcleos que las hacen \emph{en
+paralelo}, por lo que entrena decenas de veces más rápido.
+
+\textbf{CUDA} es la tecnología de NVIDIA que permite a programas como PyTorch
+usar la GPU para estos cálculos. Por eso en este proyecto, sobre una tarjeta
+RTX 5060 Ti, cada época de entrenamiento tarda unos 8 segundos en lugar de
+varios minutos.

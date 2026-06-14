@@ -1,0 +1,108 @@
+%==============================================================
+%  CAPITULO 1 - INTRODUCCION
+%==============================================================
+\chapter{Introducción}
+\label{cap:introduccion}
+
+\section{¿De qué trata este proyecto?}
+
+Imagina una fábrica que llena miles de botellas al día. Al final de la cinta
+transportadora, una persona mira las botellas que pasan y aparta las que están
+mal: sucias, rotas, mal tapadas o con la etiqueta torcida. Ese trabajo es
+lento, cansa la vista y, después de muchas horas, se cometen errores.
+
+Este proyecto sustituye (o ayuda a) ese ojo humano por una \textbf{cámara
+conectada a un ordenador con inteligencia artificial}. El ordenador
+\emph{mira} cada botella, decide si está bien o mal, y si está mal le ordena a
+un pequeño brazo o empujador que la retire de la cinta. Todo automático, sin
+parar, sin cansarse.
+
+Para construir esto hace falta unir tres mundos que normalmente van por
+separado:
+
+\begin{itemize}
+  \item \textbf{Visión por computador:} enseñar al ordenador a \emph{ver} e
+        interpretar imágenes.
+  \item \textbf{Inteligencia artificial (aprendizaje profundo):} el método con
+        el que el ordenador \emph{aprende} a distinguir lo bueno de lo malo a
+        partir de ejemplos.
+  \item \textbf{Automatización industrial:} el hardware (cámara, cinta,
+        motores, microcontrolador) que ejecuta físicamente la decisión.
+\end{itemize}
+
+\section{Contexto y motivación}
+
+El control de calidad en líneas de envasado se realiza tradicionalmente de
+forma manual, lo que conlleva limitaciones de velocidad, fatiga del operario y
+una tasa de error variable. Existen sistemas comerciales de inspección visual,
+pero su elevado coste (decenas de miles de euros) los hace inaccesibles para la
+pequeña y mediana empresa industrial.
+
+La motivación de este proyecto es demostrar que, con hardware de bajo coste
+(una cámara convencional, un microcontrolador de pocos euros y un ordenador con
+tarjeta gráfica de gama media) y software libre, se puede construir un sistema
+de inspección funcional. Esto sitúa la solución en el ámbito de la
+\textbf{Industria 4.0}: la integración de la tecnología de operaciones (la
+máquina, el sensor, el actuador; en inglés \emph{Operational Technology}, OT)
+con la tecnología de la información (el dato, el modelo, el dashboard;
+\emph{Information Technology}, IT).
+
+\section{Objetivos}
+\label{sec:objetivos}
+
+\subsection{Objetivo general}
+Diseñar e implementar un sistema de inspección visual de bajo coste capaz de
+detectar productos defectuosos en una línea de envasado y retirarlos de forma
+automática.
+
+\subsection{Objetivos específicos}
+\begin{enumerate}
+  \item Construir un conjunto de datos (\emph{dataset}) de imágenes de
+        productos aptos y defectuosos.
+  \item Entrenar un modelo de \textbf{clasificación} que distinga entre
+        ``apto'' y ``defectuoso''.
+  \item Evaluar el modelo con métricas objetivas e interpretar los resultados.
+  \item Implementar la \textbf{inferencia en tiempo real} sobre vídeo.
+  \item Entrenar un modelo de \textbf{detección de objetos} que localice el
+        defecto, no solo que lo clasifique.
+  \item Integrar la decisión del modelo con un \textbf{actuador físico} de
+        expulsión gobernado por un microcontrolador.
+  \item Documentar todo el sistema de forma reproducible.
+\end{enumerate}
+
+\section{Metodología de trabajo}
+
+El proyecto se aborda por \textbf{fases incrementales}: en lugar de intentar
+construirlo todo a la vez, se empieza por la parte de software (la IA), se
+valida que funciona, y solo después se añade el hardware. Esto reduce el riesgo
+de quedarse bloqueado y permite tener resultados visibles desde el primer día.
+El detalle de las fases se encuentra en el Capítulo~\ref{cap:conclusiones}.
+
+\section{Herramientas utilizadas}
+
+\begin{table}[h]
+  \centering
+  \caption{Herramientas y su función en el proyecto.}
+  \label{tab:herramientas}
+  \begin{tabular}{@{}lp{8cm}@{}}
+    \toprule
+    \textbf{Herramienta} & \textbf{Para qué sirve} \\
+    \midrule
+    Python            & Lenguaje de programación en el que se escribe todo el software de IA. \\
+    PyTorch           & Biblioteca que permite construir y entrenar redes neuronales. \\
+    CUDA              & Tecnología de NVIDIA que permite usar la tarjeta gráfica (GPU) para acelerar el entrenamiento. \\
+    OpenCV            & Biblioteca para capturar y manipular imágenes y vídeo. \\
+    ResNet18          & Arquitectura de red neuronal ya entrenada que usamos como punto de partida. \\
+    Git y GitHub      & Control de versiones: guarda el historial del código y lo sincroniza entre ordenadores. \\
+    \LaTeX            & Sistema con el que está escrito este documento. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Estructura del documento}
+El Capítulo~\ref{cap:estado-arte} explica los fundamentos teóricos (qué es una
+red neuronal, cómo aprende). El Capítulo~\ref{cap:diseno} describe el diseño y
+las herramientas. El Capítulo~\ref{cap:desarrollo} explica \textbf{línea por
+línea} todo el código desarrollado. El Capítulo~\ref{cap:pruebas} presenta los
+resultados obtenidos y su interpretación. El Capítulo~\ref{cap:conclusiones}
+recoge las conclusiones y el plan de trabajo de los próximos días.
