@@ -1,0 +1,11 @@
+﻿venv/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+modelos/
+dataset/
+/yolov8n.pt
+/yolo26n.pt
+runs/*/*/weights/last.pt
+*.cache

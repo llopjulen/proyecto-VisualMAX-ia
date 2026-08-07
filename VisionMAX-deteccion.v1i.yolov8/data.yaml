@@ -1,0 +1,5 @@
+train: C:/Users/Usuario/proyecto-VisualMAX-ia/VisionMAX-deteccion.v1i.yolov8/train/images
+val: C:/Users/Usuario/proyecto-VisualMAX-ia/VisionMAX-deteccion.v1i.yolov8/valid/images
+test: C:/Users/Usuario/proyecto-VisualMAX-ia/VisionMAX-deteccion.v1i.yolov8/test/images
+nc: 3
+names: ['contaminacion', 'rotura_Grande', 'rotura_Pequea']
