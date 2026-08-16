@@ -109,3 +109,52 @@ El bajo recall no es un fracaso, sino el hallazgo esperado que marca el
 siguiente objetivo: mejorar la detección de la clase minoritaria. Identificar
 este problema y entender su causa es, en sí mismo, el principal resultado de
 aprendizaje de esta fase.
+
+\section{Detección con YOLOv8}
+
+Superada la fase de clasificación, se entrenó un modelo de
+\textbf{detección de objetos YOLOv8} (\texttt{yolov8n}) sobre el dataset
+re-etiquetado con \emph{bounding boxes}
+(\texttt{VisionMAX-deteccion.v1i.yolov8}), con tres clases de defecto:
+\texttt{contaminacion}, \texttt{rotura\_Grande} y \texttt{rotura\_Pequea}. A
+diferencia del clasificador, este modelo no solo indica si una pieza tiene
+un defecto, sino también \textbf{dónde} está y \textbf{de qué tipo es}.
+
+\subsection{Configuración del experimento}
+
+\begin{itemize}
+  \item Dataset: 132 imágenes de entrenamiento, 13 de validación, 6 de test.
+  \item Modelo: YOLOv8n, entrenado desde los pesos preentrenados en COCO.
+  \item Entrenamiento: 50 épocas, lotes de 16 imágenes, tasa de aprendizaje
+        inicial 0,01, resolución de entrada 640x640.
+\end{itemize}
+
+\subsection{Evolución del entrenamiento}
+
+A lo largo de las 50 épocas, las tres componentes de la pérdida (caja,
+clasificación y \emph{distribution focal loss}) descienden de forma
+sostenida tanto en entrenamiento como en validación, con un pico puntual de
+la pérdida de clasificación en validación hacia la época 9 que después se
+corrige. En paralelo, el mAP50 y el mAP50-95 sobre el conjunto de validación
+muestran una tendencia claramente creciente, pasando de valores cercanos a
+0 en las primeras épocas hasta estabilizarse por encima de 0,8 (mAP50) y en
+torno a 0,45-0,5 (mAP50-95) en las últimas épocas. Que la pérdida baje y el
+mAP suba de forma consistente indica que el modelo está aprendiendo a
+localizar y clasificar los defectos correctamente.
+
+\begin{figure}[h]
+      \centering
+      \includegraphics[width=\textwidth]{grafica_entrenamiento_yolo.png}
+      \caption{Evolución de la pérdida y el mAP durante el entrenamiento del
+      modelo YOLOv8 de detección.}
+      \label{fig:entrenamiento-yolo}
+\end{figure}
+
+\textbf{Nota sobre el tamaño del conjunto de validación:} con solo 13
+imágenes de validación, las \emph{tendencias} que muestra la gráfica (la
+pérdida bajando, el mAP subiendo) son fiables como indicador de que el
+entrenamiento converge correctamente. Sin embargo, los \emph{valores
+puntuales} de las métricas (el mAP exacto de una época concreta) deben
+interpretarse con cautela, ya que con tan pocas imágenes cada detección
+individual pesa mucho en el resultado y el ruido entre épocas es alto. Ampliar
+el conjunto de validación es una de las líneas de trabajo futuras.
